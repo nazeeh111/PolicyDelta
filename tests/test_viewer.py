@@ -58,6 +58,19 @@ class ViewerTests(unittest.TestCase):
                     self.assertIn("Exit 2", html)
                     self.assertEqual(count, 0)
 
+    def test_not_run_is_scoped_to_the_missing_side(self):
+        for source, observed_before in [("incomplete/startup", 11), ("incomplete/interrupted", 1),
+                                        ("unavailable-runtime", 0), ("incomplete/shutdown", 11)]:
+            report = json.loads((ARCHIVE / source / "report.json").read_bytes())
+            html = render_html(report)
+            self.assertIn("no decision was recorded for that side", html)
+            self.assertEqual(sum(c["before"]["decision"] in {"allow", "deny"}
+                                 for c in report["cases"]), observed_before)
+            self.assertEqual(html.count("<strong>Not run</strong>"),
+                             sum(c[side]["decision"] == "not_run"
+                                 for c in report["cases"] for side in ("before", "after")))
+            self.assertIn('id="report" tabindex="-1"', html)
+
     def test_matched_reports_keep_their_original_downloads(self):
         files = paired_examples(ARCHIVE)
         for (folder, _), verdict, affected in zip(EXAMPLES, [1, 1, 0], [4, 4, 0]):

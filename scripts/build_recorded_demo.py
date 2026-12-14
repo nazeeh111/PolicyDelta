@@ -56,8 +56,7 @@ def paired_examples(directory):
         notice = (
             '<aside aria-label="Recorded examples">'
             f'<nav class="choices" aria-label="Compare recorded suites">{links}</nav>'
-            f'All three examples have the same {len(observations)} synthetic observations. '
-            'Only the expectations and approvals vary.</aside>'
+            f'Same {len(observations)} recorded synthetic pairs.</aside>'
         )
         page = render_html(report)
         anchor = '<div class="intro">'

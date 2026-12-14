@@ -32,6 +32,7 @@ async function check(browser, width) {
     });
     assert.equal(result.excess, 0);
     assert.equal(result.pairs, 11);
+    if (width === 390 && state === 'original') assert.ok(result.first <= 540, JSON.stringify(result));
     console.log(width, state, result);
     await page.screenshot({ path: resolve("views", width + "-" + state + ".png"), fullPage: true });
     await page.evaluate(axe.source);
@@ -53,6 +54,21 @@ async function check(browser, width) {
                                        "Next case to review" }).press("Enter");
     await target(n === 9 ? "report" : "case-" + ({ 3:4, 4:8, 8:9 })[n]);
   }
+  async function checkReturn() {
+    await target("report");
+    const cue = await page.locator("#report").evaluate(el => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return style.outlineStyle === "solid" && parseFloat(style.outlineWidth) >= 3 &&
+             box.top >= 6 && box.bottom <= innerHeight - 6;
+    });
+    assert.ok(cue, "The summary heading needs a visible focus outline");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator(".action:focus").count(), 1);
+  }
+  await checkReturn();
+  await page.locator("footer a").press("Enter");
+  await checkReturn();
   await visit("Expected");
   await page.getByRole("heading", {name:/Matching expectations/}).waitFor();
   await layout("expected");

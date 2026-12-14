@@ -70,7 +70,7 @@ def _run_issues(failures):
         entries.append(f"<li>{details}</li>")
     return (
         '<section id="run" tabindex="-1"><h2>Run incomplete</h2>'
-        '<p>Completed observations are preserved. A case marked “Not run” has no recorded decision.</p>'
+        '<p>Read each side separately. “Not run” means no decision was recorded for that side. Completed observations remain visible.</p>'
         f'<ul>{"".join(entries)}</ul></section>'
     )
 
@@ -110,15 +110,15 @@ def render_html(report: dict) -> str:
 <path d="M1 5H14M1 14H22" stroke="currentColor" stroke-width="3"/></svg>PolicyDelta</strong>
 <nav aria-label="Evidence"><a href="report.json">JSON</a><a href="junit.xml">JUnit</a></nav>
 </div></header>
-<main class="width" id="report" tabindex="-1">
-<div class="intro"><div><h1>{e(report["suite_name"])}</h1>
+<main class="width">
+<div class="intro"><div><h1 id="report" tabindex="-1">{e(report["suite_name"])}</h1>
 <p>{e(engine)} · {len(cases)} declared {"case" if len(cases)==1 else "cases"}</p></div>{jump}</div>
 <div class="verdict"><h2>{e(VERDICTS[code])}</h2><span>Exit {code}</span></div>
 <p><strong class="{"issue" if flagged else ""}">{len(flagged)} {"case" if len(flagged)==1 else "cases"} to review</strong>
  · {e(summary["errors"])} with errors{partial} · {len(failures)} run {"error" if len(failures)==1 else "errors"}</p>
 {_run_issues(failures)}
 <dl class="counts">{strip}</dl>
-<p class="note">A case can have more than one finding. Matching an expectation does not approve a change.</p>
+<p class="note">Each case counts once, even with several findings.</p>
 <table role="table"><caption>Recorded comparisons</caption>
 <thead role="rowgroup"><tr role="row">
 <th role="columnheader" scope="col">Case and request</th>
@@ -126,7 +126,7 @@ def render_html(report: dict) -> str:
 <th role="columnheader" scope="col">Finding</th></tr></thead>
 <tbody role="rowgroup">{rows}</tbody></table>
 <p class="scope">Newly allowed with unchanged capabilities · {e(summary["capability_invisible_expansions"])}.
-Results cover only the declared requests and fixtures. Only HTTP 403 means denied. A missing response or
+Matching an expectation does not approve a change. Results cover only the declared requests and fixtures. Only HTTP 403 means denied. A missing response or
 execution error cannot count as a denial. Bodies, returned values and tokens are omitted.
 The recorded results cannot establish all possible access or production behavior.</p>
 <details><summary>Input identities</summary><dl><dt>Suite SHA-256</dt>
@@ -150,7 +150,8 @@ a:hover{color:var(--blue);text-decoration-thickness:2px}
 a,summary{align-content:center}
 nav a,.choices a,summary,footer a,.move{display:inline-block;min-height:36px}
 a:focus-visible,summary:focus-visible,tr:focus-visible,#run:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-main:focus{outline:none}
+#report{scroll-margin-top:20px}
+#report:focus{outline:3px solid var(--blue);outline-offset:4px}
 .intro{margin-top:32px}
 h1,h2,p,dl,dd{margin:0}
 h1{font-size:24px;font-weight:620;letter-spacing:-.55px;line-height:1.16}
@@ -204,15 +205,16 @@ footer{margin:18px 0 48px}
     td strong{display:block}
 }
 @media screen and (max-width:720px){
-    .intro{margin-top:19px;display:block}
+    .intro{margin-top:12px;display:block}
+    caption{padding:12px 0 6px}
     h1{font-size:22px}
     .action{margin-top:10px;min-height:44px}
     nav a,.choices a,footer a,.move,th a,summary{min-height:44px}
-    .verdict{margin-top:14px;justify-content:space-between}
+    .verdict{margin-top:10px;justify-content:space-between}
     .counts{grid-template-columns:repeat(2,1fr);margin-top:12px;gap:6px}
     .counts div{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 10px}
     .counts dd{font-size:17px}
-    aside{padding:6px 10px;font-size:13px}
+    aside{padding:0 10px 4px;font-size:13px;margin-top:8px}
     .choices{gap:2px 12px}
     table,caption,tbody{display:block}
     table{border:none;background:transparent}

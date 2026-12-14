@@ -1,0 +1,36 @@
+name: Read saved reports
+on:
+  pull_request:
+    paths:
+      - policy_delta/viewer.py
+      - scripts/build_recorded_demo.py
+      - tests/viewer.browser.cjs
+      - .github/workflows/reader.yml
+      - docs/presentation/MANIFEST.json
+      - docs/presentation/*/report.json
+      - docs/presentation/*/junit.xml
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check three recorded suites in offline Chrome
+        run: |
+          python3 -I -S scripts/build_recorded_demo.py build
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright-core@1.65.0 axe-core@4.12.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/viewer.browser.cjs build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: recorded-comparisons
+          path: views/*.png
+          retention-days: 7

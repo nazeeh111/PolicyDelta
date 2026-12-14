@@ -6,6 +6,10 @@ on:
     paths:
       - docs/example/**
       - docs/current-example/**
+      - docs/presentation/MANIFEST.json
+      - docs/presentation/*/report.json
+      - docs/presentation/*/junit.xml
+      - policy_delta/viewer.py
       - scripts/build_recorded_demo.py
       - .github/workflows/pages.yml
   workflow_dispatch:

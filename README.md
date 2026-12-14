@@ -4,6 +4,18 @@ Test an OpenBao policy change by sending the same requests before and after it. 
 
 A capability list can say `update` while a parameter restriction still denies the request. The included example removes a required parameter and broadens a path. It detects four newly allowed requests, including two whose capability lists never change.
 
+[Compare the same 11 recorded pairs](https://nazeeh111.github.io/PolicyDelta/review/expansion/index.html) · [Read the original reports](docs/presentation/README.md)
+
+Choose **Review first case** to jump to the first comparison that needs attention. **Next case to review** moves through the four affected cases in input order. Each case counts once even if two checks failed. The four observed changes stay the same across the three recorded suites.
+
+| Recorded suite | Expectation mismatches | Missing approvals | Distinct cases to review | Exit |
+| --- | ---: | ---: | ---: | ---: |
+| [Original](https://nazeeh111.github.io/PolicyDelta/review/expansion/index.html) | 4 | 4 | 4 | 1 |
+| [Expected](https://nazeeh111.github.io/PolicyDelta/review/expectations-only/index.html) | 0 | 4 | 4 | 1 |
+| [Approved](https://nazeeh111.github.io/PolicyDelta/review/approved/index.html) | 0 | 0 | 0 | 0 |
+
+Case results and run errors are separate. A run can end with exit 2 even when every case passed. Each case name links directly to its position within that report. On a phone, the two observations sit together under the request. All rows remain available on paper and with JavaScript disabled.
+
 <picture>
   <source media="(max-width: 600px)" srcset="docs/presentation/request-mobile.png">
   <img src="docs/presentation/request.png" alt="Actual synthetic POST before/after policy change: both capability probes say create/update, but HTTP 403 becomes 204 after parameter restrictions are removed. Matching expectations alone still exits 1; explicit named approvals produce exit 0 while the expansion remains visible.">
@@ -131,6 +143,16 @@ Every case starts with freshly mounted, reseeded fixtures. The examples delete a
 This is a finite regression suite, not proof that a policy is universally safe. The first release covers single-node synthetic KV fixtures. Identity templates, external authentication, replication and production data are outside its scope. Dev mode is a disposable local execution environment, not a production hardening boundary.
 
 ## Development
+
+To read the three examples offline, build a new directory and open
+`build/recorded-demo/review/expansion/index.html`. The reader checks each stored report
+and JUnit file against the [recorded manifest](docs/presentation/MANIFEST.json).
+Before linking the three suites it compares the engine version, input policy digests,
+case order, request labels and both observations. It never starts a server. The
+[table layout](https://designsystem.digital.gov/components/table/) keeps paired
+values alongside each other during [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+Explicit [row and column headers](https://www.w3.org/WAI/tutorials/tables/two-headers/)
+identify each result.
 
 The Pages workflow packages the retained example with
 `python scripts/build_recorded_demo.py build/recorded-demo`. Choose a new output
